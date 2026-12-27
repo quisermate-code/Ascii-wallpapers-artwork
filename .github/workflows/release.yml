@@ -1,0 +1,25 @@
+name: Build RMSKIN Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-rmskin:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build .rmskin package
+        id: rmskin
+        uses: 2bndy5/rmskin-action@v2
+
+      - name: Upload to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: ${{ steps.rmskin.outputs.rmskin-path }}
