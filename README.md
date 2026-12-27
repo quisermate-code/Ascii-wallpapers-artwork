@@ -1,4 +1,4 @@
-# Event Horizon & Night Tide — Multi-Pack
+# Ascii Wallpapers Artwork
 
 A curated desktop customization multi-pack combining **two interactive live HTML/WebGL wallpapers** for Wallpaper Engine and a **one-click Rainmeter HUD pack** with bundled fonts and an auto-loaded layout.
 
