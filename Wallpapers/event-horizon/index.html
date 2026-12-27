@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Event horizon</title>
+<meta name="claude:search" content="A lightweight live black hole wallpaper with a swirling disc, bent light and stars. The picture drifts slightly with the cursor.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#ddd;font:14px sans-serif}
+canvas{display:block;width:100%;height:100%;transform:scale(1.04)}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="Animated black hole"></canvas>
+<script type="x-shader/x-fragment" id="bake">
+uniform vec2 res;uniform float pass;
+float hash(vec3 p){p=fract(p*.3183099+vec3(.1,.2,.3));p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float noise(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);
+return mix(mix(mix(hash(i),hash(i+vec3(1,0,0)),f.x),mix(hash(i+vec3(0,1,0)),hash(i+vec3(1,1,0)),f.x),f.y),
+mix(mix(hash(i+vec3(0,0,1)),hash(i+vec3(1,0,1)),f.x),mix(hash(i+vec3(0,1,1)),hash(i+vec3(1,1,1)),f.x),f.y),f.z);}
+vec3 sky(vec3 d){vec3 col=vec3(.004,.005,.012);
+for(int k=0;k<2;k++){float s=k==0?140.:320.;vec3 q=d*s,id=floor(q);float h=hash(id);
+if(h>.985){float m=1.-smoothstep(.05,.45,length(fract(q)-.5));col+=m*mix(vec3(.6,.75,1.),vec3(1.,.85,.65),hash(id+4.))*(h-.985)*70.;}}
+float n=noise(d*3.)*.6+noise(d*9.)*.4,m=noise(d*5.+7.)*.6+noise(d*17.)*.4;
+return col+vec3(.02,.09,.13)*pow(n,3.)+vec3(.09,.025,.11)*pow(m,4.);}
+vec2 enc(float v){v*=255.;return vec2(floor(v)/255.,fract(v));}
+void main(){
+vec2 uv=(gl_FragCoord.xy-.5*res)/res.y;uv.x-=.2;
+uv=mat2(.9759,-.2182,.2182,.9759)*uv;
+vec3 p=16.5*vec3(0,.1296,-.9916);
+vec3 f=normalize(-p),rt=normalize(cross(vec3(0,1,0),f)),up=cross(f,rt);
+vec3 v=normalize(f*1.25+uv.x*rt+uv.y*up);
+vec3 hv=cross(p,v);float h2=dot(hv,hv),haze=0.,hits=0.;bool fell=false;vec4 o=vec4(0);
+for(int i=0;i<420;i++){
+float r=length(p);
+if(r<1.){fell=true;break;}
+if(r>30.&&dot(p,v)>0.)break;
+float dt=clamp(.05*(r-.6),.015,1.);if(abs(p.y)<1.)dt=min(dt,.35);
+v+=-1.5*h2*p/(r*r*r*r*r)*dt;
+vec3 np=p+v*dt;
+if(p.y*np.y<0.){vec3 h=mix(p,np,p.y/(p.y-np.y));float hr=length(h.xz);
+if(hr>2.4&&hr<13.){if(hits==pass)o=vec4(enc((hr-2.4)/10.6*.99+.005),enc(atan(h.z,h.x)/6.28318+.5));hits+=1.;}}
+float rr=length(p.xz);haze+=exp(-abs(p.y)*4.)*smoothstep(2.4,3.2,rr)*dt*.22/(rr*rr);
+p=np;}
+if(pass>2.5){vec3 c=vec3(1.,.45,.18)*haze;if(!fell)c+=sky(normalize(v));o=vec4(c*.5,1);}
+gl_FragColor=o;}
+</script>
+<script type="x-shader/x-fragment" id="scene">
+uniform sampler2D h0,h1,h2,bg,gas;uniform vec2 res;uniform float time;
+vec4 disk(vec4 e){
+float code=e.x+e.y/255.;if(code<.002)return vec4(0);
+float v=(code-.005)/.99,r=2.4+v*10.6,a=(e.z+e.w/255.-.5)*6.28318;
+float w=5./(r*sqrt(r)),t1=fract(time/24.),t2=fract(time/24.+.5);
+float n=mix(texture2D(gas,vec2((a+w*t1*24.)/6.28318,v)).r,texture2D(gas,vec2((a+w*t2*24.+2.7)/6.28318,v)).r,abs(1.-2.*t1));
+n=smoothstep(.3,.74,n);n*=n*sqrt(n);
+float edge=smoothstep(2.4,3.1,r)*(1.-smoothstep(7.,13.,r)),heat=clamp((r-2.6)/8.,0.,1.);
+vec3 col=mix(vec3(.85,.93,1.),vec3(1.,.55,.16),smoothstep(0.,.28,heat));
+col=mix(col,vec3(.5,.04,.05),smoothstep(.25,.85,heat));
+vec3 pos=vec3(cos(a)*r,0.,sin(a)*r),view=normalize(vec3(0,2.14,-16.36)-pos);
+float beam=pow(1./(1.-dot(vec3(-sin(a),0,cos(a)),view)*sqrt(.5/r)),2.6);
+float wob=(texture2D(gas,vec2(time*.02,v*.3)).r-.5)*.35;
+float strand=texture2D(gas,vec2((a+time*.26)/6.28318,v)).g;
+float arm=pow(.5+.5*cos(a+r*.55+time*.2618+wob),140.)*smoothstep(2.5,3.6,r)*(1.-smoothstep(9.4,10.2,r))*(.08+1.6*strand*strand*strand)*mix(1.25,.6,smoothstep(3.,10.,r));
+float sa=-5.5-time*.2618;vec2 d=pos.xz-10.*vec2(cos(sa),sin(sa));
+float star=exp(-dot(d,d)*14.);
+vec3 c=col*(.05+3.6*n)*edge*beam*(4./r)+mix(vec3(1.,.9,.75),vec3(1.,.42,.22),smoothstep(3.,10.,r))*arm*1.5+vec3(1.,.93,.82)*star*4.;
+return vec4(c,clamp(edge*(.2+1.2*n)+arm+star,0.,.94));}
+void main(){vec2 uv=gl_FragCoord.xy/res;
+vec4 d=disk(texture2D(h0,uv));vec3 col=d.rgb*d.a;float al=d.a;
+for(int i=0;i<2;i++){d=disk(i==0?texture2D(h1,uv):texture2D(h2,uv));
+d.rgb=mix(d.rgb,dot(d.rgb,vec3(.33))*vec3(1.15,.85,.6),.35);col+=(1.-al)*d.rgb*d.a;al+=(1.-al)*d.a;}
+col+=(1.-al)*texture2D(bg,uv).rgb*2.;
+gl_FragColor=vec4(col*.25,1);}
+</script>
+<script type="x-shader/x-fragment" id="blur">
+uniform sampler2D tex;uniform vec2 res,dir;uniform float cut;
+void main(){vec2 uv=gl_FragCoord.xy/res;vec3 c=texture2D(tex,uv).rgb*.227;
+vec2 a=dir*1.385,b=dir*3.231;
+c+=(texture2D(tex,uv+a).rgb+texture2D(tex,uv-a).rgb)*.316+(texture2D(tex,uv+b).rgb+texture2D(tex,uv-b).rgb)*.07;
+gl_FragColor=vec4(max(c-cut,0.),1);}
+</script>
+<script type="x-shader/x-fragment" id="final">
+uniform sampler2D tex,g1,g2;uniform vec2 res;uniform float time;
+void main(){vec2 uv=gl_FragCoord.xy/res;
+vec3 col=texture2D(tex,uv).rgb*4.+texture2D(g1,uv).rgb*2.4+texture2D(g2,uv).rgb*2.8;
+col=(col*(2.51*col+.03))/(col*(2.43*col+.59)+.14);
+vec2 q=uv-.5;col*=1.-.45*dot(q,q);
+col+=(fract(sin(dot(gl_FragCoord.xy+fract(time),vec2(12.9898,78.233)))*43758.5453)-.5)/90.;
+gl_FragColor=vec4(col,1);}
+</script>
+<script>
+const c=document.getElementById('c');
+const fail=m=>document.body.textContent='Could not start the black hole: '+m;
+function run(){
+const gl=c.getContext('webgl',{antialias:false,alpha:false,depth:false,powerPreference:'low-power'});
+if(!gl)return fail('this browser has no WebGL.');
+const hi=gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision>0;
+const head=`precision ${hi?'highp':'mediump'} float;\n`;
+const prog=id=>{const p=gl.createProgram();
+for(const [t,src] of [[gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'],[gl.FRAGMENT_SHADER,head+document.getElementById(id).textContent]]){
+const s=gl.createShader(t);gl.shaderSource(s,src);gl.compileShader(s);
+if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));gl.attachShader(p,s)}
+gl.bindAttribLocation(p,0,'p');gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+const u={};return{p,u:n=>u[n]||(u[n]=gl.getUniformLocation(p,n))}};
+const bake=prog('bake'),scene=prog('scene'),blur=prog('blur'),fin=prog('final');
+gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+const texture=(w,h,filter,wrap,data)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE7);gl.bindTexture(gl.TEXTURE_2D,t);
+gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,w,h,0,gl.RGBA,gl.UNSIGNED_BYTE,data||null);
+for(const k of [gl.TEXTURE_MIN_FILTER,gl.TEXTURE_MAG_FILTER])gl.texParameteri(gl.TEXTURE_2D,k,filter);
+for(const k of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,k,wrap);return t};
+const target=(w,h,filter)=>{const t=texture(w,h,filter,gl.CLAMP_TO_EDGE),f=gl.createFramebuffer();
+gl.bindFramebuffer(gl.FRAMEBUFFER,f);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,t,0);return{t,f,w,h}};
+// gas pattern, made once
+const hash=(i,j)=>{let n=Math.imul(i,374761393)+Math.imul(j,668265263)|0;n=Math.imul(n^n>>>13,1274126177);return((n^n>>>16)>>>0)/4294967296};
+const vn=(x,y,per)=>{const i=Math.floor(x),j=Math.floor(y);let u=x-i,v=y-j;u*=u*(3-2*u);v*=v*(3-2*v);
+const a=i%per,b=(i+1)%per,p=hash(a,j),q=hash(a,j+1);return(p+(hash(b,j)-p)*u)*(1-v)+(q+(hash(b,j+1)-q)*u)*v};
+const G=1024,px=new Uint8Array(G*G*4);
+for(let y=0;y<G;y++){const R=2.4+y/G*10.6;for(let x=0;x<G;x++){const a=x/G,k=(y*G+x)*4,r=R+vn(a*19,R*1.4,19)*.5;
+px[k]=255*(.34*vn(a*9,r*2.5,9)+.28*vn(a*19,r*7,19)+.23*vn(a*38,r*17,38)+.15*vn(a*88,r*36,88));
+px[k+1]=255*vn(a*13,R*11+500,13);px[k+3]=255}}
+const gas=texture(G,G,gl.LINEAR,gl.REPEAT,px);
+let scale=1,T,jobs,gen=0;
+function build(){
+if(T)for(const o of Object.values(T).flat()){gl.deleteTexture(o.t);gl.deleteFramebuffer(o.f)}
+const s=Math.min(Math.max(devicePixelRatio||1,1.25),1920/c.clientWidth,gl.getParameter(gl.MAX_TEXTURE_SIZE)/c.clientWidth)*scale;
+const w=c.width=Math.round(c.clientWidth*s),h=c.height=Math.round(c.clientHeight*s),q=n=>Math.max(1,Math.round(n));
+T={data:[0,1,2,3].map(()=>target(w,h,gl.NEAREST)),main:target(w,h,gl.LINEAR),
+a:[target(q(w/4),q(h/4),gl.LINEAR),target(q(w/4),q(h/4),gl.LINEAR)],b:[target(q(w/12),q(h/12),gl.LINEAR),target(q(w/12),q(h/12),gl.LINEAR)]};
+jobs=[];for(let p=0;p<4;p++)for(let y=0;y<8;y++)for(let x=0;x<8;x++)jobs.push([p,x,y]);
+}
+const bind=(u,t)=>{gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t)};
+const into=(P,o)=>{gl.useProgram(P.p);gl.bindFramebuffer(gl.FRAMEBUFFER,o?o.f:null);const w=o?o.w:c.width,h=o?o.h:c.height;gl.viewport(0,0,w,h);gl.uniform2f(P.u('res'),w,h)};
+const draw=()=>gl.drawArrays(gl.TRIANGLES,0,3);
+const pass=(src,dst,dx,dy,cut)=>{into(blur,dst);bind(0,src.t);gl.uniform1i(blur.u('tex'),0);gl.uniform2f(blur.u('dir'),dx/src.w,dy/src.h);gl.uniform1f(blur.u('cut'),cut);draw()};
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let last=0,slow=0,count=0,tx=0,ty=0,x=0,y=0,timer;
+function frame(ms){
+requestAnimationFrame(frame);
+if(jobs.length){into(bake,T.data[jobs[0][0]]);gl.enable(gl.SCISSOR_TEST);
+for(let n=0;n<4&&jobs.length;n++){const [p,i,j]=jobs.shift(),t=T.data[p],w=Math.ceil(t.w/8),h=Math.ceil(t.h/8);
+gl.bindFramebuffer(gl.FRAMEBUFFER,t.f);gl.uniform1f(bake.u('pass'),p);gl.scissor(i*w,j*h,w,h);draw()}
+gl.disable(gl.SCISSOR_TEST);last=0;return}
+const dt=ms-last;if(dt<32)return;
+if(last&&dt<500){slow+=dt;if(++count===90){if(slow/count>55&&scale>.55){scale*=.75;build()}slow=count=0}}
+last=ms;x+=(tx-x)*.05;y+=(ty-y)*.05;c.style.transform=`scale(1.04) translate(${-x}%,${-y}%)`;
+if(jobs.length)return;
+const time=still?5:(ms/1000)%2400;
+into(scene,T.main);[...T.data.map(d=>d.t),gas].forEach((t,i)=>{bind(i,t);gl.uniform1i(scene.u(['h0','h1','h2','bg','gas'][i]),i)});gl.uniform1f(scene.u('time'),time);draw();
+pass(T.main,T.a[0],2,0,.02);pass(T.a[0],T.a[1],0,1,0);pass(T.a[1],T.a[0],1,0,0);
+pass(T.a[0],T.b[0],2,0,0);pass(T.b[0],T.b[1],0,1.5,0);pass(T.b[1],T.b[0],1.5,0,0);
+into(fin,null);[T.main,T.a[0],T.b[0]].forEach((o,i)=>{bind(i,o.t);gl.uniform1i(fin.u(['tex','g1','g2'][i]),i)});gl.uniform1f(fin.u('time'),time%10);draw();
+}
+addEventListener('pointermove',e=>{tx=e.clientX/innerWidth*2-1;ty=e.clientY/innerHeight*2-1});
+addEventListener('resize',()=>{clearTimeout(timer);timer=setTimeout(build,250)});
+c.addEventListener('webglcontextlost',e=>e.preventDefault());
+c.addEventListener('webglcontextrestored',()=>location.reload());
+build();requestAnimationFrame(frame);
+}
+try{run()}catch(e){fail(e.message)}
+</script>
+</body>
+</html>

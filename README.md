@@ -1,40 +1,60 @@
-# Event Horizon HUD — Rainmeter Pack
+# Event Horizon & Night Tide — Multi-Pack
 
-A minimal, dark-space Rainmeter desktop HUD featuring a greeting & clock, quick power controls, and a Spotify / NowPlaying track widget — packaged as a **one-click `.rmskin` installer** with bundled fonts and an auto-loaded layout.
-
-![Event Horizon Rainmeter HUD Preview](assets/preview.jpg)
+A curated desktop customization multi-pack combining **two interactive live HTML/WebGL wallpapers** for Wallpaper Engine and a **one-click Rainmeter HUD pack** with bundled fonts and an auto-loaded layout.
 
 ---
 
-## Features
+## Included in This Pack
 
-- **Single-Step Setup:** Installing the `.rmskin` automatically installs the skin, loads the custom `Jarene` font (via `@Resources\Fonts`), and applies the aligned layout immediately — no manual font installation or positioning required.
-- **Unified All-in-One HUD (`HUD.ini`):** Clock, power buttons, and music player are combined into a single draggable skin so the layout stays aligned across 1080p, 1440p, 4K, and ultrawide monitors.
-- **Modular Skins Included:** Prefer individual widgets or a 12-hour clock? Standalone `.ini` configs (`Clock 24H`, `Clock 12H`, `Power Buttons`, `Music Player`) are included too.
-- **Zero External Plugins:** Uses Rainmeter's built-in `NowPlaying.dll` plugin.
-- **One-File Customization:** Change scale, colors, 12H/24H clock format, or media player in one place (`@Resources\Settings.inc`).
+### 1. Event Horizon — Black Hole Wallpaper + Rainmeter HUD
+
+A lightweight WebGL gravitational-lensing black hole wallpaper paired with a minimal greeting, clock, power button, and Spotify / NowPlaying HUD.
+
+![Event Horizon Wallpaper + Rainmeter HUD Preview](assets/preview.jpg)
 
 <p align="center">
-  <img src="assets/hud-closeup.png" alt="Event Horizon HUD Close-up" width="320" />
+  <img src="assets/hud-closeup.png" alt="Event Horizon HUD Close-up" width="300" />
 </p>
+
+### 2. Night Tide — Interactive ASCII Ocean Wallpaper (Standalone, No Widget)
+
+A GPU-accelerated WebGL ASCII art moonlit ocean wallpaper. Moving or clicking the cursor sends ripples across the water and opens a bright daytime sky hidden beneath it. Included as a pure standalone wallpaper without any Rainmeter widget overlay.
+
+- **Steam Workshop:** [Night Tide on Wallpaper Engine](https://steamcommunity.com/sharedfiles/filedetails/?id=3864202618)
+- **Source:** [`Wallpapers/night-tide/index.html`](Wallpapers/night-tide/index.html)
+
+![Night Tide ASCII Ocean Wallpaper Preview](assets/night-tide-preview.jpg)
 
 ---
 
-## One-Click Installation (Recommended)
+## Setup Guide
+
+### A. Live Wallpapers (Wallpaper Engine)
+
+Both wallpapers are self-contained single-file HTML pages (zero external dependencies) inside [`Wallpapers/`](Wallpapers/):
+
+- **Option 1 — Steam Workshop (Night Tide):** Subscribe directly on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3864202618).
+- **Option 2 — Import Locally into Wallpaper Engine:**
+  1. Open **Wallpaper Engine** → **Wallpaper Editor** → **Create Wallpaper**.
+  2. Drag and drop [`Wallpapers/event-horizon/index.html`](Wallpapers/event-horizon/index.html) or [`Wallpapers/night-tide/index.html`](Wallpapers/night-tide/index.html) onto the importer (or copy the folder from [`Wallpapers/`](Wallpapers/) into `wallpaper_engine\projects\myprojects\`).
+  3. Apply as your desktop wallpaper (with mouse interaction enabled).
+- **Option 3 — Browser Preview:** Open either `index.html` directly in Chrome/Edge/Firefox.
+
+### B. Rainmeter HUD — One-Click Setup (Event Horizon)
 
 1. Make sure [Rainmeter](https://www.rainmeter.net/) (`4.5` or newer) is installed.
 2. Download **`EventHorizonHUD_1.0.0.rmskin`** from the [Releases](../../releases) page (or from [`dist/EventHorizonHUD_1.0.0.rmskin`](dist/EventHorizonHUD_1.0.0.rmskin)).
 3. Double-click the `.rmskin` file and click **Install**.
 
-That's it — Rainmeter automatically loads the `Jarene` font and places the HUD on your desktop.
+Rainmeter automatically loads the bundled `Jarene` font (`@Resources\Fonts\`) and places the unified HUD in position — no manual font installation or alignment needed.
 
-> **Tip:** Right-click the HUD to drag it anywhere on your screen, or middle-click to unload it.
+> **Tip:** Drag the HUD anywhere on your screen, or middle-click to unload it.
 
 ---
 
-## Customization
+## Rainmeter HUD Customization
 
-Open `Documents\Rainmeter\Skins\EventHorizonHUD\@Resources\Settings.inc` (or right-click the skin → **Edit skin** / open `@Resources\Settings.inc`) to adjust everything at once:
+Edit `Documents\Rainmeter\Skins\EventHorizonHUD\@Resources\Settings.inc` (all skins in the pack share this file):
 
 | Variable | Default | Description |
 | --- | --- | --- |
@@ -44,43 +64,36 @@ Open `Documents\Rainmeter\Skins\EventHorizonHUD\@Resources\Settings.inc` (or rig
 | `ClockFormat` | `%H:%M` | `%H:%M` for 24-hour clock, `%I:%M` for 12-hour clock |
 | `PlayerName` | `Spotify` | Media player passed to `NowPlaying.dll` (`Spotify`, `WebNowPlaying`, `AIMP`, `iTunes`, etc.) |
 
-Save `Settings.inc` and click **Refresh skin** in Rainmeter to apply changes.
+Save `Settings.inc` and click **Refresh skin** in Rainmeter to apply.
 
 ---
 
-## Included Skins
+## Repository Structure
 
-| Skin | Description |
-| --- | --- |
-| `EventHorizonHUD\HUD` | **Default** unified HUD (greeting, day, date, clock, power buttons, Spotify/NowPlaying) |
-| `EventHorizonHUD\Clock 24H` | Standalone 24-hour greeting, day, date & clock |
-| `EventHorizonHUD\Clock 12H` | Standalone 12-hour greeting, day, date & clock |
-| `EventHorizonHUD\Power Buttons` | Standalone Sleep / Shutdown / Restart icon strip with hover labels |
-| `EventHorizonHUD\Music Player` | Standalone Spotify icon + live track title & artist display |
-
----
-
-## Manual Installation (From Source)
-
-If you cloned the repository instead of using the `.rmskin` installer:
-
-1. Copy `Skins\EventHorizonHUD` into your Rainmeter `Skins` folder (typically `Documents\Rainmeter\Skins\`).
-2. *(Optional)* Copy `Layouts\EventHorizonHUD` into `%APPDATA%\Rainmeter\Layouts\`.
-3. Refresh Rainmeter (`Refresh all`) and load **`EventHorizonHUD\HUD\HUD.ini`** (or load the **`EventHorizonHUD`** layout).
-
----
-
-## Wallpaper Pairing
-
-The preview screenshot pairs this HUD with the **Event Horizon** animated black hole WebGL wallpaper for Wallpaper Engine.
+```text
+├── Wallpapers/
+│   ├── event-horizon/          # WebGL black hole live wallpaper (index.html, project.json, preview.jpg)
+│   └── night-tide/             # WebGL ASCII ocean live wallpaper — standalone, no widget
+├── Skins/EventHorizonHUD/
+│   ├── HUD/                    # Unified all-in-one Rainmeter HUD (default)
+│   ├── Clock 24H/              # Standalone 24-hour clock
+│   ├── Clock 12H/              # Standalone 12-hour clock
+│   ├── Power Buttons/          # Standalone Sleep / Shutdown / Restart buttons
+│   ├── Music Player/           # Standalone Spotify / NowPlaying track display
+│   └── @Resources/             # Auto-loaded Jarene.otf font & shared Settings.inc
+├── Layouts/EventHorizonHUD/    # Pre-aligned Rainmeter layout
+├── dist/                       # Pre-built EventHorizonHUD_1.0.0.rmskin installer
+└── assets/                     # README preview screenshots
+```
 
 ---
 
 ## Credits & License
 
+- **Wallpapers (`Event Horizon` & `Night Tide`):** Single-file WebGL & ASCII wallpapers (`Night Tide` GPU-accelerated 2-pass WebGL build)
 - **Clock & Music Info:** Based on original Rainmeter skins by **Cybernetvork** ([CC BY-NC-SA 3.0](LICENSE))
 - **Power Buttons:** Based on *Mii Power Buttons Black* by **abu46**
 - **Font:** `Jarene.otf` (auto-loaded via `@Resources\Fonts\`)
-- **Pack & Unified HUD:** Assembled by **Castiel**
+- **Multi-Pack & Unified HUD:** Assembled by **Castiel**
 
 Licensed under [Creative Commons Attribution-NonCommercial-ShareAlike 3.0 (CC BY-NC-SA 3.0)](LICENSE).
