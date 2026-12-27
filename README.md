@@ -1,6 +1,6 @@
 # Ascii Wallpapers Artwork
 
-A curated desktop customization multi-pack combining **two interactive live HTML/WebGL wallpapers** for Wallpaper Engine and a **one-click Rainmeter HUD pack** with bundled fonts and an auto-loaded layout.
+A curated desktop customization multi-pack combining **three interactive live HTML/WebGL & ASCII wallpapers** for Wallpaper Engine and a **one-click Rainmeter HUD pack** with bundled fonts and an auto-loaded layout.
 
 ---
 
@@ -25,20 +25,28 @@ A GPU-accelerated WebGL ASCII art moonlit ocean wallpaper. Moving or clicking th
 
 ![Night Tide ASCII Ocean Wallpaper Preview](assets/night-tide-preview.jpg)
 
+### 3. Cold Signal — Helmet in Snow ASCII Wallpaper (Standalone, No Widget)
+
+A live ASCII art wallpaper of a scratched white helmet half-buried in snow at night with a pulsing warm visor lamp. Moving the cursor illuminates nearby ASCII cells, stirs the falling snow across depth layers, and kicks up powder on drag or click. Included as a standalone wallpaper without any Rainmeter widget overlay.
+
+- **Source:** [`Wallpapers/cold-signal/index.html`](Wallpapers/cold-signal/index.html)
+
+![Cold Signal ASCII Helmet Wallpaper Preview](assets/cold-signal-preview.jpg)
+
 ---
 
 ## Setup Guide
 
 ### A. Live Wallpapers (Wallpaper Engine)
 
-Both wallpapers are self-contained single-file HTML pages (zero external dependencies) inside [`Wallpapers/`](Wallpapers/):
+All three wallpapers are self-contained single-file HTML pages (zero external dependencies) inside [`Wallpapers/`](Wallpapers/):
 
 - **Option 1 — Steam Workshop (Night Tide):** Subscribe directly on [Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3864202618).
 - **Option 2 — Import Locally into Wallpaper Engine:**
   1. Open **Wallpaper Engine** → **Wallpaper Editor** → **Create Wallpaper**.
-  2. Drag and drop [`Wallpapers/event-horizon/index.html`](Wallpapers/event-horizon/index.html) or [`Wallpapers/night-tide/index.html`](Wallpapers/night-tide/index.html) onto the importer (or copy the folder from [`Wallpapers/`](Wallpapers/) into `wallpaper_engine\projects\myprojects\`).
+  2. Drag and drop [`Wallpapers/event-horizon/index.html`](Wallpapers/event-horizon/index.html), [`Wallpapers/night-tide/index.html`](Wallpapers/night-tide/index.html), or [`Wallpapers/cold-signal/index.html`](Wallpapers/cold-signal/index.html) onto the importer (or copy any folder from [`Wallpapers/`](Wallpapers/) into `wallpaper_engine\projects\myprojects\`).
   3. Apply as your desktop wallpaper (with mouse interaction enabled).
-- **Option 3 — Browser Preview:** Open either `index.html` directly in Chrome/Edge/Firefox.
+- **Option 3 — Browser Preview:** Open any `index.html` directly in Chrome/Edge/Firefox.
 
 ### B. Rainmeter HUD — One-Click Setup (Event Horizon)
 
@@ -73,7 +81,8 @@ Save `Settings.inc` and click **Refresh skin** in Rainmeter to apply.
 ```text
 ├── Wallpapers/
 │   ├── event-horizon/          # WebGL black hole live wallpaper (index.html, project.json, preview.jpg)
-│   └── night-tide/             # WebGL ASCII ocean live wallpaper — standalone, no widget
+│   ├── night-tide/             # WebGL ASCII ocean live wallpaper — standalone, no widget
+│   └── cold-signal/            # ASCII helmet in falling snow live wallpaper — standalone, no widget
 ├── Skins/EventHorizonHUD/
 │   ├── HUD/                    # Unified all-in-one Rainmeter HUD (default)
 │   ├── Clock 24H/              # Standalone 24-hour clock
@@ -90,7 +99,7 @@ Save `Settings.inc` and click **Refresh skin** in Rainmeter to apply.
 
 ## Credits & License
 
-- **Wallpapers (`Event Horizon` & `Night Tide`):** Single-file WebGL & ASCII wallpapers (`Night Tide` GPU-accelerated 2-pass WebGL build)
+- **Wallpapers (`Event Horizon`, `Night Tide`, & `Cold Signal`):** Single-file WebGL & ASCII wallpapers (`Night Tide` GPU-accelerated 2-pass WebGL build)
 - **Clock & Music Info:** Based on original Rainmeter skins by **Cybernetvork** ([CC BY-NC-SA 3.0](LICENSE))
 - **Power Buttons:** Based on *Mii Power Buttons Black* by **abu46**
 - **Font:** `Jarene.otf` (auto-loaded via `@Resources\Fonts\`)
